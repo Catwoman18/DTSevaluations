@@ -781,6 +781,34 @@ girafe(ggobj = plot_grid(plotlist=PIplots, ncol = 1),options = list(opts_selecti
 ```
 
 
+```{r BoxWithNotch, eval=PIs_present, echo=FALSE, warning=FALSE, message=FALSE, error=FALSE, fig.align = "center", fig.height = len, fig.width = 10, comment=NA, results='asis'}
+cat("\n## Performance Index box&dotplot with notches:\n")
+
+for(x in 1:NofGroups)
+  {
+    PIprofile <- grouped.PIcombined[[x]] #get PIs with categories
+    PIprofile$flyname = rep(flynames[,x][!is.na(flynames[,x])])
+
+    #plot graph
+    PIplots[[x]] <- ggplot(PIprofile, aes(period, PIs)) +
+              geom_hline(yintercept = 0, colour = "#887000", size = 1.2) +
+              geom_boxplot(fill = as.vector(na.omit(sequence$color)), notch = TRUE, outlier.color=NA, width=0.8, size=0.6) +
+              geom_jitter_interactive(data = PIprofile, aes(period, PIs, fill=category) ,tooltip = PIprofile$flyname, data_id = PIprofile$flyname , col = "grey", pch=21, size=3.3, width = 0.25, alpha=0.7)+
+              ggtitle(paste(dataset.data[["resources"]][[x]][["title"]], ", N=",samplesizes[x])) +
+              scale_y_continuous(breaks = seq(-1, 1, .4)) +
+              theme_light(base_size = 16) + 
+              theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank() ,panel.border = element_rect(size = 0.5, linetype = "solid", colour = "black", fill=NA)) +
+              theme(axis.text.y = element_text(size=18))+ 
+              ylab("PI [rel. units]")+ 
+              xlab("Experiment Sequence") + 
+              theme(aspect.ratio=aspect_ratio) +
+              scale_fill_discrete(name = "Heat on:") #legend title for categories 
+
+    }  
+girafe(ggobj = plot_grid(plotlist=PIplots, ncol = 1),options = list(opts_selection(type = "single",css = "fill:orange;stroke:gray;r:4pt;", only_shiny = FALSE)), width_svg = 4+(length(unique(PIprofile$period))), height_svg = 5*NofGroups)
+```
+
+
 ```{r BoxNoNotch, eval=PIs_present, echo=FALSE, warning=FALSE, message=FALSE, error=FALSE, fig.align = "center", fig.height = len, fig.width = 10, comment=NA, results='asis'}
 cat("\n## Performance Index box&dotplot without notches:\n")
 
@@ -1528,5 +1556,9 @@ cat("\n## Split Violin Plot for pooled groups\n")
 
 PIstatPooled$learningscore=dataset.data$statistics$`learning-score`$title #add x-axis value for split violin plots
 print(ggplot(PIstatPooled, aes(learningscore, PIs, fill = group)) + scale_fill_manual(values=boxcolors) + geom_split_violin()) #plot spit violin plot
-
 ```
+
+
+
+
+
